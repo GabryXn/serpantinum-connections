@@ -14,5 +14,10 @@
   "i18n": "i18n",
   "permissions": ["network", "exec"],
   "programs": ["python3", { "name": "wl-copy", "optional": true }],
-  "main": "Main.qml"
+  "main": "Main.qml",
+  "contributes": {
+    "launcher": [
+      { "id": "open", "name": "@name", "file": "LauncherEntry.qml", "global": true }
+    ]
+  }
 }
