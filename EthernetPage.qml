@@ -47,6 +47,7 @@ Page {
                 visible: card.modelData.carrier
                 main: root.main
                 on: card.on
+                filled: card.filled
                 onToggled: checked => root.ask("device", { "device": card.modelData.path, "action": checked ? "connect" : "disconnect" }, root.popup.report)
             }
         }

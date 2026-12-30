@@ -6,8 +6,11 @@ PluginSwitch {
 
     required property var main
     property bool on: false
+    property bool filled: false
 
     checked: on
+    accentColor: filled ? main.plugin.theme.crust : main.plugin.theme.mauve
+    handleColor: filled ? main.plugin.theme.mauve : main.plugin.theme.crust
     onOnChanged: checked = on
 
     Connections {

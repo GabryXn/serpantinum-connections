@@ -89,17 +89,19 @@ Page {
 
         PluginButton {
             text: row.modelData.pairing ? row.plugin.t("cancel", "Cancel") : (row.modelData.connected ? row.plugin.t("disconnect", "Disconnect") : (row.paired ? row.plugin.t("connect", "Connect") : row.plugin.t("pair", "Pair")))
+            accentColor: row.level
             opacity: row.busy && !row.modelData.pairing ? 0.5 : 1
             onClicked: row.clicked()
         }
 
-        PluginIconButton {
+        PluginButton {
             visible: row.paired
             icon: "󰆴"
-            size: root.popup.s(32)
             iconFontSize: root.popup.s(15)
+            horizontalPadding: 0
+            Layout.preferredWidth: implicitHeight
             textColor: row.plugin.theme.red
-            accentColor: row.plugin.theme.surface1
+            accentColor: row.level
             onClicked: row.modelData.forget()
         }
     }

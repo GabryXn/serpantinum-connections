@@ -29,6 +29,7 @@ ListRow {
     LiveSwitch {
         main: root.main
         on: root.on
+        filled: root.filled
         onToggled: checked => {
             if (checked) root.popup.connect(root.modelData.uuid);
             else root.popup.disconnect(root.modelData.uuid);

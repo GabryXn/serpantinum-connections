@@ -123,6 +123,7 @@ Page {
         PluginButton {
             visible: row.linking || row.modelData.active
             text: row.linking ? row.plugin.t("cancel", "Cancel") : row.plugin.t("disconnect", "Disconnect")
+            accentColor: row.level
             onClicked: {
                 const uuid = row.modelData.active ? root.device.uuid : row.modelData.saved.find(id => root.main.busy[id] || (root.main.profile(id) || {}).state > 0);
                 if (uuid) root.popup.disconnect(uuid);
@@ -136,9 +137,12 @@ Page {
             color: row.plugin.theme.subtext0
         }
 
-        PluginIconButton {
+        PluginButton {
             icon: "󰋽"
-            accentColor: row.plugin.theme.surface1
+            iconFontSize: root.popup.s(16)
+            horizontalPadding: 0
+            Layout.preferredWidth: implicitHeight
+            accentColor: row.level
             onClicked: root.popup.open({ "kind": "profile", "uuid": row.modelData.saved[0] || "", "device": root.device.path, "network": row.modelData.id })
         }
 

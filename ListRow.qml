@@ -9,13 +9,17 @@ Rectangle {
     required property var popup
     readonly property var plugin: popup.plugin
     property string icon: ""
-    property color ink: plugin.theme.text
     property string title: ""
     property string text: ""
     property bool on: false
     property bool busy: false
     property bool pressable: true
     property bool open: false
+    readonly property bool filled: on && !busy
+    readonly property color tone: filled ? plugin.theme.mauve : plugin.theme.surface0
+    readonly property color ink: filled ? plugin.theme.crust : plugin.theme.text
+    readonly property color faint: filled ? Qt.alpha(plugin.theme.crust, 0.85) : plugin.theme.subtext0
+    readonly property color level: filled ? plugin.theme.base : plugin.theme.surface1
     property alias order: motion.order
     property alias key: motion.key
     property alias places: motion.places
@@ -28,7 +32,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: row.Layout.preferredHeight + (open ? below.implicitHeight + popup.s(14) : 0)
     radius: mouse.pressed ? plugin.theme.borderRadius * 2 : plugin.theme.borderRadius
-    color: mouse.containsMouse && pressable ? Qt.tint(plugin.theme.surface0, Qt.alpha(plugin.theme.surface1, 0.45)) : plugin.theme.surface0
+    color: mouse.containsMouse && pressable ? Qt.tint(tone, filled ? Qt.alpha(plugin.theme.crust, 0.1) : Qt.alpha(plugin.theme.surface1, 0.45)) : tone
     opacity: motion.shown
     scale: motion.size * press
     z: on && motion.gliding ? 1 : 0
@@ -59,7 +63,7 @@ Rectangle {
     Ripple {
         id: ripple
 
-        ink: root.plugin.theme.text
+        ink: root.ink
         radius: root.radius
     }
 
@@ -108,7 +112,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: root.icon
                     font.pixelSize: root.popup.s(18)
-                    color: root.on ? root.plugin.theme.mauve : root.ink
+                    color: root.ink
                     opacity: root.busy ? 0 : 1
 
                     Behavior on color { ColorAnimation { duration: 200 } }
@@ -144,6 +148,7 @@ Rectangle {
                     text: root.title
                     textFormat: Text.PlainText
                     font.weight: root.on ? Font.Bold : Font.Medium
+                    color: root.ink
                     elide: Text.ElideRight
                 }
 
@@ -154,7 +159,7 @@ Rectangle {
                     text: root.text
                     textFormat: Text.PlainText
                     font.pixelSize: root.popup.s(11)
-                    color: root.plugin.theme.subtext0
+                    color: root.faint
                     elide: Text.ElideRight
                 }
             }

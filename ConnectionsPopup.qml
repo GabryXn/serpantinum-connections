@@ -267,6 +267,8 @@ HostedPanel {
                 Layout.fillHeight: true
 
                 Rectangle {
+                    id: pill
+
                     readonly property real spot: Math.max(0, root.place(root.page)) * root.s(44)
                     property real head: spot
                     property real tail: spot
@@ -276,7 +278,7 @@ HostedPanel {
                     width: parent.width - root.s(16)
                     height: Math.abs(head - tail) + root.s(40)
                     radius: root.plugin.theme.borderRadius
-                    color: Qt.alpha(root.plugin.theme.mauve, 0.16)
+                    color: root.plugin.theme.mauve
 
                     Behavior on head { Spring { fast: true; duration: 300 } }
                     Behavior on tail { Spring { duration: 560 } }
@@ -294,6 +296,7 @@ HostedPanel {
                         SideTab {
                             popup: root
                             width: parent.width
+                            covered: Math.abs(pill.y + pill.height / 2 - root.s(8) - y - height / 2) < pill.height / 2
                         }
                     }
                 }

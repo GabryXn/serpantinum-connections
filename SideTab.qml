@@ -8,9 +8,10 @@ Item {
     required property var popup
     required property var modelData
     required property int index
+    required property bool covered
     readonly property var plugin: popup.plugin
     readonly property bool on: popup.page === modelData.id
-    readonly property color ink: on ? plugin.theme.mauve : (mouse.containsMouse ? plugin.theme.text : plugin.theme.subtext1)
+    readonly property color ink: covered ? plugin.theme.crust : (mouse.containsMouse ? plugin.theme.text : plugin.theme.subtext1)
     property real press: mouse.pressed ? 0.94 : 1
 
     height: popup.s(40)
@@ -48,7 +49,7 @@ Item {
     Ripple {
         id: ripple
 
-        ink: root.plugin.theme.mauve
+        ink: root.ink
         radius: root.plugin.theme.borderRadius
     }
 
@@ -67,7 +68,7 @@ Item {
             font.pixelSize: root.popup.s(17)
             color: root.ink
 
-            Behavior on color { ColorAnimation { duration: 200 } }
+            Behavior on color { ColorAnimation { duration: 80 } }
 
             SequentialAnimation {
                 id: pop
@@ -86,7 +87,7 @@ Item {
             color: root.ink
             elide: Text.ElideRight
 
-            Behavior on color { ColorAnimation { duration: 200 } }
+            Behavior on color { ColorAnimation { duration: 80 } }
         }
     }
 
