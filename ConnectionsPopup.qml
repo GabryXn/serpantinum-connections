@@ -48,10 +48,10 @@ HostedPanel {
     }
 
     function show(id) {
-        plugin.setSetting("page", id.indexOf(":") >= 0 ? "wifi" : id);
         note = "";
         const old = page;
         page = id;
+        plugin.setSetting("page", id.indexOf(":") >= 0 ? "wifi" : id);
         if (visible && old !== id) turn(place(id) > place(old) ? 1 : -1);
         if (view === null) return;
         view = null;
