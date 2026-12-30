@@ -78,14 +78,14 @@ Page {
             }
         },
         PluginIconButton {
-            visible: root.radio
+            visible: root.radio && root.device !== null
             icon: "󰐕"
             accentColor: root.plugin.theme.surface0
             onClicked: root.popup.open({ "kind": "edit", "fresh": true, "hidden": true, "device": root.device ? root.device.path : "", "draft": Object.assign(Fields.template(Fields.WIFI, ""), { "802-11-wireless.hidden": true }) })
         },
         ScanButton {
             plugin: root.plugin
-            visible: root.radio
+            visible: root.radio && root.device !== null
             scanning: root.device !== null && root.device.wifi.scanning
             onClicked: root.main.send({ "do": "scan", "now": true })
         },
