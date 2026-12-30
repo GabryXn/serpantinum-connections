@@ -183,7 +183,7 @@ HostedPanel {
     }
 
     Shortcut {
-        sequences: ["Backtab", "Shift+Tab"]
+        sequence: "Backtab"
         enabled: root.visible && !picker.active
         onActivated: root.step(-1)
     }
