@@ -153,6 +153,7 @@
   "new": "Yeni bağlantı",
   "no": "Xeyr",
   "no_bluetooth": "Bluetooth adapteri tapılmadı",
+  "no_ca": "CA sertifikatı olmadan saxta şəbəkə parolunu oğurlaya bilər",
   "no_devices": "Cihaz tapılmadı",
   "no_ethernet": "Şəbəkə kartı tapılmadı",
   "no_networks": "Şəbəkə tapılmadı",

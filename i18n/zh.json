@@ -153,6 +153,7 @@
   "new": "新建连接",
   "no": "否",
   "no_bluetooth": "找不到蓝牙适配器",
+  "no_ca": "没有 CA 证书，假冒网络可能窃取你的密码",
   "no_devices": "找不到设备",
   "no_ethernet": "找不到网卡",
   "no_networks": "找不到网络",

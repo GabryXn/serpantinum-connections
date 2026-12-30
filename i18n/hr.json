@@ -153,6 +153,7 @@
   "new": "Nova veza",
   "no": "Ne",
   "no_bluetooth": "Bluetooth adapter nije pronađen",
+  "no_ca": "Bez CA certifikata lažna mreža može ukrasti tvoju lozinku",
   "no_devices": "Nema pronađenih uređaja",
   "no_ethernet": "Mrežna kartica nije pronađena",
   "no_networks": "Nema pronađenih mreža",

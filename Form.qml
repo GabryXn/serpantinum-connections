@@ -16,6 +16,7 @@ ColumnLayout {
     property var errors: ({})
     property var groups: []
     property bool touched: false
+    property bool unsafe: false
 
     signal shaped()
     signal submitted()
@@ -28,6 +29,11 @@ ColumnLayout {
         gone = [];
         errors = {};
         shaped();
+        guard();
+    }
+
+    function guard() {
+        unsafe = ["peap", "ttls", "tls"].indexOf(read("@eap")) >= 0 && !draft[Fields.AUTH + ".ca-cert"] && !draft[Fields.AUTH + ".system-ca-certs"];
     }
 
     function drop(section) {
@@ -97,12 +103,14 @@ ColumnLayout {
         write(field.key, value);
         mark(field.key, false);
         shaped();
+        guard();
     }
 
     function type(field, text) {
         try {
             write(field.key, Fields.fromText(field, text, read(field.key)));
             mark(field.key, false);
+            guard();
         } catch (error) {
             mark(field.key, true);
         }
@@ -193,6 +201,18 @@ ColumnLayout {
                         model: ScriptModel { objectProp: "key"; values: group.modelData.fields }
 
                         FieldRow { form: root }
+                    }
+
+                    PluginText {
+                        Layout.fillWidth: true
+                        Layout.topMargin: root.popup.s(4)
+                        Layout.bottomMargin: root.popup.s(4)
+                        visible: group.modelData.id === "auth" && root.unsafe
+                        horizontalAlignment: root.plugin.shell.textAlignment
+                        text: root.plugin.t("no_ca", "Without a CA certificate, a fake network can steal your password")
+                        font.pixelSize: root.popup.s(12)
+                        color: root.plugin.theme.peach
+                        wrapMode: Text.Wrap
                     }
                 }
             }

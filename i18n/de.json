@@ -153,6 +153,7 @@
   "new": "Neue Verbindung",
   "no": "Nein",
   "no_bluetooth": "Kein Bluetooth-Adapter gefunden",
+  "no_ca": "Ohne CA-Zertifikat kann ein gefälschtes Netzwerk dein Passwort stehlen",
   "no_devices": "Keine Geräte gefunden",
   "no_ethernet": "Keine Netzwerkkarte gefunden",
   "no_networks": "Keine Netzwerke gefunden",

@@ -153,6 +153,7 @@
   "new": "New connection",
   "no": "No",
   "no_bluetooth": "No Bluetooth adapter found",
+  "no_ca": "Without a CA certificate, a fake network can steal your password",
   "no_devices": "No devices found",
   "no_ethernet": "No network card found",
   "no_networks": "No networks found",

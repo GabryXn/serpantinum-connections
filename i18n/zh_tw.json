@@ -153,6 +153,7 @@
   "new": "新增連線",
   "no": "否",
   "no_bluetooth": "找不到藍牙介面卡",
+  "no_ca": "沒有 CA 憑證，假冒的網路可能竊取你的密碼",
   "no_devices": "找不到裝置",
   "no_ethernet": "找不到網路卡",
   "no_networks": "找不到網路",

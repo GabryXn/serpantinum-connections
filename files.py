@@ -1,6 +1,7 @@
 import ipaddress
 import os
 import re
+import tempfile
 
 CERTS = os.path.expanduser("~/.cert/nm-openvpn")
 OPENVPN = "org.freedesktop.NetworkManager.openvpn"
@@ -19,14 +20,27 @@ class Unreadable(Exception):
 
 
 def store(path, text):
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
-    handle = os.open(path + ".new", flags, 0o600)
-    with os.fdopen(handle, "w") as target:
-        target.write(text)
-    os.replace(path + ".new", path)
+    path = os.path.realpath(path)
+    handle, made = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".")
+    try:
+        with os.fdopen(handle, "w") as target:
+            target.write(text)
+        os.replace(made, path)
+    except OSError:
+        os.unlink(made)
+        raise
+
+
+def unused(name):
+    base = re.sub(r"[^\w.-]", "_", name)
+    taken = os.listdir(CERTS)
+    names = [base] + [f"{base}-{count}" for count in range(2, len(taken) + 3)]
+    return next(name for name in names if not any(entry == f"{name}-{kind}.pem" for entry in taken for kind in PATHS.values()))
 
 
 def read(path):
+    if not os.path.isfile(path) or os.path.getsize(path) > 1 << 20:
+        raise Unreadable("size")
     with open(path, encoding="utf-8", errors="replace") as source:
         text = source.read().lstrip("\ufeff")
     name = os.path.splitext(os.path.basename(path))[0]
@@ -131,12 +145,28 @@ def words(line):
     return [next(part for part in found if part) if any(found) else "" for found in re.findall(r'"((?:[^"\\]|\\.)*)"|\'([^\']*)\'|([^\s"\']+)', line)]
 
 
+def route(parts):
+    mask = parts[1] if len(parts) > 1 and parts[1] != "default" else "255.255.255.255"
+    try:
+        target = ipaddress.IPv4Network(f"{parts[0]}/{mask}", strict=False)
+    except ValueError:
+        return None
+    found = {"dest": str(target.network_address), "prefix": target.prefixlen}
+    if len(parts) > 2 and re.fullmatch(r"[\d.]+", parts[2]):
+        found["next-hop"] = parts[2]
+    if len(parts) > 3 and parts[3].isdigit():
+        found["metric"] = int(parts[3])
+    return found
+
+
 def openvpn(name, text, folder):
     data = {}
     remotes = []
+    routes = []
     blocks = {}
     asks = False
     tcp = False
+    nopull = False
     block = None
     for line in text.splitlines():
         if block:
@@ -153,7 +183,7 @@ def openvpn(name, text, folder):
             continue
         if not line or line[0] in "#;<":
             continue
-        key, *rest = words(line)
+        key, *rest = words(line) or [""]
         value = rest[0] if rest else ""
         if key == "remote" and value:
             remotes.append(":".join(([f"[{value}]" if ":" in value else value] + rest[1:3])))
@@ -173,6 +203,12 @@ def openvpn(name, text, folder):
             data[PATHS[key]] = os.path.join(folder, os.path.expanduser(value))
             if key in ("tls-auth", "secret") and len(rest) > 1:
                 data["ta-dir" if key == "tls-auth" else "static-key-direction"] = rest[1]
+        elif key == "route" and value:
+            routes.append(route(rest))
+        elif key == "route-nopull":
+            nopull = True
+        elif key == "ifconfig" and len(rest) == 2:
+            data["local-ip"], data["remote-ip"] = rest
         elif key == "key-direction" and value:
             data["ta-dir"] = value
         elif key == "comp-lzo":
@@ -200,12 +236,13 @@ def openvpn(name, text, folder):
     data["remote"] = ", ".join(remotes)
     if tcp:
         data["proto-tcp"] = "yes"
-    for block, lines in blocks.items():
-        if block in PATHS and any(line.strip() for line in lines):
-            os.makedirs(CERTS, mode=0o700, exist_ok=True)
-            target = os.path.join(CERTS, re.sub(r"[^\w.-]", "_", name) + "-" + PATHS[block] + ".pem")
-            store(target, "\n".join(lines).strip() + "\n")
-            data[PATHS[block]] = target
+    inline = {PATHS[block]: "\n".join(lines).strip() + "\n" for block, lines in blocks.items() if block in PATHS and any(line.strip() for line in lines)}
+    if inline:
+        os.makedirs(CERTS, mode=0o700, exist_ok=True)
+        base = unused(name)
+        for kind, content in inline.items():
+            data[kind] = os.path.join(CERTS, f"{base}-{kind}.pem")
+            store(data[kind], content)
     if "ta" not in data:
         data.pop("ta-dir", None)
     if "static-key" in data:
@@ -222,7 +259,18 @@ def openvpn(name, text, folder):
         with open(key, "rb") as source:
             if b"ENCRYPTED" in source.read(65536):
                 data["cert-pass-flags"] = "0"
-    return {"connection.id": name, "connection.type": "vpn", "connection.autoconnect": False, "vpn.service-type": OPENVPN, "vpn.data": data}
+    if kind != "static-key":
+        data.pop("local-ip", None)
+        data.pop("remote-ip", None)
+    changes = {"connection.id": name, "connection.type": "vpn", "connection.autoconnect": False, "vpn.service-type": OPENVPN, "vpn.data": data}
+    routes = [entry for entry in routes if entry]
+    if routes:
+        changes["ipv4.route-data"] = routes
+    if routes or nopull:
+        changes["ipv4.method"] = "auto"
+    if nopull:
+        changes.update({"ipv4.ignore-auto-routes": True, "ipv4.never-default": True, "ipv4.ignore-auto-dns": True})
+    return changes
 
 
 def write(path, settings):
@@ -231,7 +279,7 @@ def write(path, settings):
     if kind == "wireguard":
         text = export_wireguard(settings)
     elif service == OPENVPN:
-        text = export_openvpn(settings["vpn"]["data"])
+        text = export_openvpn(settings["vpn"]["data"], settings.get("ipv4", {}))
     else:
         raise Unreadable("format")
     store(path, text)
@@ -267,7 +315,7 @@ def quoted(text):
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"' if re.search(r"[\s\"'\\#;]", text) else text
 
 
-def export_openvpn(data):
+def export_openvpn(data, ip):
     kind = data.get("connection-type", "tls")
     lines = ["client"] if kind != "static-key" else []
     lines.append("dev " + data.get("dev", data.get("dev-type", "tun")))
@@ -289,6 +337,13 @@ def export_openvpn(data):
     for key, name in SWITCHES.items():
         if data.get(name) == "yes":
             lines.append(key)
+    for row in ip.get("route-data", []):
+        mask = ipaddress.IPv4Network(f"0.0.0.0/{row['prefix']}").netmask
+        lines.append(" ".join(["route", row["dest"], str(mask)] + ([row["next-hop"]] if row.get("next-hop") else []) + ([str(row["metric"])] if row.get("next-hop") and "metric" in row else [])))
+    if ip.get("ignore-auto-routes"):
+        lines.append("route-nopull")
+    if kind == "static-key" and data.get("local-ip") and data.get("remote-ip"):
+        lines.append(f"ifconfig {data['local-ip']} {data['remote-ip']}")
     if "password" in kind:
         lines.append("auth-user-pass")
     if data.get("comp-lzo"):

@@ -153,6 +153,7 @@
   "new": "Kết nối mới",
   "no": "Không",
   "no_bluetooth": "Không tìm thấy bộ điều hợp Bluetooth",
+  "no_ca": "Không có chứng chỉ CA, mạng giả có thể đánh cắp mật khẩu của bạn",
   "no_devices": "Không tìm thấy thiết bị",
   "no_ethernet": "Không tìm thấy card mạng",
   "no_networks": "Không tìm thấy mạng",

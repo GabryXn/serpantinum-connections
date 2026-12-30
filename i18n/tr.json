@@ -153,6 +153,7 @@
   "new": "Yeni bağlantı",
   "no": "Hayır",
   "no_bluetooth": "Bluetooth bağdaştırıcısı bulunamadı",
+  "no_ca": "CA sertifikası olmadan sahte bir ağ parolanı çalabilir",
   "no_devices": "Aygıt bulunamadı",
   "no_ethernet": "Ağ kartı bulunamadı",
   "no_networks": "Ağ bulunamadı",

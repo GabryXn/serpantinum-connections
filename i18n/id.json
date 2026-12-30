@@ -153,6 +153,7 @@
   "new": "Koneksi baru",
   "no": "Tidak",
   "no_bluetooth": "Adaptor Bluetooth tidak ditemukan",
+  "no_ca": "Tanpa sertifikat CA, jaringan palsu dapat mencuri kata sandi Anda",
   "no_devices": "Perangkat tidak ditemukan",
   "no_ethernet": "Kartu jaringan tidak ditemukan",
   "no_networks": "Jaringan tidak ditemukan",

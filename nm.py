@@ -456,6 +456,9 @@ class Manager:
             self.answer(number, "import", text=str(error))
         except OSError as error:
             self.answer(number, "other", text=error.strerror or "")
+        except Exception as error:
+            print(type(error).__name__, "in", request.get("do"), file=sys.stderr, flush=True)
+            self.answer(number, "failed")
 
     def track(self, number, active, profile, device, fresh, uuid):
         job = {"id": number, "active": active, "profile": profile, "device": device, "fresh": fresh, "reason": None, "cancelled": False, "uuid": uuid}
@@ -613,10 +616,7 @@ class Manager:
         self.with_secrets(path, self.profiles[path], done, self.error(request["id"]))
 
     def do_import(self, request):
-        path = request["path"]
-        if os.path.getsize(path) > 1 << 20:
-            raise files.Unreadable("size")
-        changes = files.read(path)
+        changes = files.read(request["path"])
         settings = {"connection": {"uuid": Variant("s", str(uuids.uuid4()))}}
         self.add(request, self.overlay(settings, changes))
 

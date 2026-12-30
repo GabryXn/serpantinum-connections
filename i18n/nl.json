@@ -153,6 +153,7 @@
   "new": "Nieuwe verbinding",
   "no": "Nee",
   "no_bluetooth": "Geen Bluetooth-adapter gevonden",
+  "no_ca": "Zonder CA-certificaat kan een nepnetwerk je wachtwoord stelen",
   "no_devices": "Geen apparaten gevonden",
   "no_ethernet": "Geen netwerkkaart gevonden",
   "no_networks": "Geen netwerken gevonden",
