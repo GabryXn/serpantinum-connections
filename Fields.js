@@ -19,7 +19,7 @@ function icon(type) {
 function typeName(type, t) {
     const names = {
         "802-11-wireless": t("wifi", "Wi-Fi"), "802-3-ethernet": t("ethernet", "Ethernet"), "vpn": "VPN", "wireguard": "WireGuard", "gsm": t("mobile", "Mobile broadband"),
-        "cdma": "CDMA", "pppoe": "PPPoE", "vlan": "VLAN", "bridge": t("bridge", "Bridge"), "bond": t("bond", "Bond"), "macvlan": "MACVLAN", "dummy": t("dummy", "Dummy"), "bluetooth": "Bluetooth"
+        "cdma": "CDMA", "pppoe": "PPPoE", "vlan": "VLAN", "bridge": t("bridge", "Bridge"), "bond": "Bond", "macvlan": "MACVLAN", "dummy": "Dummy", "bluetooth": "Bluetooth"
     };
     const known = KINDS[type] || type;
     return names[known] || known;
@@ -187,7 +187,7 @@ function ip(draft, t, section) {
     fields.push({ key: section + ".never-default", type: "switch", label: t("field_never_default", "Only for its own network") });
     fields.push({ key: section + ".route-metric", type: "number", label: t("field_metric", "Route metric"), hint: t("automatic", "Automatic") });
     if (method !== "manual" && !six) fields.push({ key: section + ".dhcp-client-id", type: "text", label: t("field_dhcp_id", "DHCP client ID"), hint: t("default", "Default") });
-    if (six) fields.push({ key: section + ".ip6-privacy", type: "select", label: t("field_privacy", "Privacy addresses"), options: [t("default", "Default"), t("off", "Off"), t("privacy_on", "On"), t("privacy_prefer", "Preferred")], values: [-1, 0, 1, 2], fallback: -1 });
+    if (six) fields.push({ key: section + ".ip6-privacy", type: "select", label: t("field_privacy", "Privacy addresses"), options: [t("default", "Default"), t("off", "Off"), t("on", "On"), t("privacy_prefer", "Preferred")], values: [-1, 0, 1, 2], fallback: -1 });
     return fields;
 }
 
@@ -251,7 +251,7 @@ function specific(draft, t, state, schema) {
     if (type === WIRED) return wired(draft, t);
     if (type === "vpn") return vpn(draft, t);
     if (type === "wireguard") return wireguard(draft, t);
-    if (type === "vlan") return [parent("vlan", t, state), { key: "vlan.id", type: "number", label: t("field_vlan", "VLAN ID"), hint: "1" }];
+    if (type === "vlan") return [parent("vlan", t, state), { key: "vlan.id", type: "number", label: "VLAN ID", hint: "1" }];
     if (type === "macvlan") return [parent("macvlan", t, state), { key: "macvlan.mode", type: "select", label: t("field_mode", "Mode"), options: ["VEPA", "Bridge", "Private", "Passthru", "Source"], values: [1, 2, 3, 4, 5], fallback: 2 }];
     if (type === "bond") return [
         { key: "bond.options/mode", type: "select", label: t("field_mode", "Mode"), options: ["Round-robin", "Active backup", "XOR", "Broadcast", "802.3ad (LACP)", "Adaptive transmit", "Adaptive load"], values: ["balance-rr", "active-backup", "balance-xor", "broadcast", "802.3ad", "balance-tlb", "balance-alb"], fallback: "balance-rr" },
