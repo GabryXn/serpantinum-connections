@@ -13,6 +13,6 @@
   "icon": "󰛳",
   "i18n": "i18n",
   "permissions": ["network", "exec"],
-  "programs": ["python3"],
+  "programs": ["python3", { "name": "wl-copy", "optional": true }],
   "main": "Main.qml"
 }
