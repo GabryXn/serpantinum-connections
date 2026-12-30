@@ -186,7 +186,7 @@ Page {
         visible: active
         sourceComponent: Notice {
             plugin: root.plugin
-            busy: root.radio && root.device !== null && root.device.state >= 30 && root.device.wifi.scanning
+            busy: root.radio && root.device !== null && root.device.wifi.scanning
             icon: root.device === null ? "󰤫" : "󰤮"
             title: root.device === null ? plugin.t("no_wifi", "No Wi-Fi adapter found") : (!root.radio ? plugin.t("wifi_off", "Wi-Fi is off") : (busy ? plugin.t("searching", "Looking for networks") : plugin.t("no_networks", "No networks found")))
             text: root.device !== null && !root.radio && root.main.net.wifiSwitch === false ? plugin.t("wifi_switch", "It is turned off by a switch or key on this computer") : ""

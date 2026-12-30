@@ -53,7 +53,8 @@ PluginCard {
 
                 PluginText {
                     Layout.preferredWidth: root.popup.s(130)
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: root.popup.s(6)
                     horizontalAlignment: root.plugin.shell.textAlignment
                     text: fact.row[0]
                     font.pixelSize: root.popup.s(12)
@@ -63,7 +64,9 @@ PluginCard {
 
                 PluginText {
                     Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: root.popup.s(6)
+                    Layout.bottomMargin: root.popup.s(6)
                     horizontalAlignment: root.plugin.shell.textAlignment
                     text: String(fact.row[1])
                     textFormat: Text.PlainText
@@ -74,6 +77,8 @@ PluginCard {
                 }
 
                 PluginIconButton {
+                    Layout.alignment: Qt.AlignTop
+                    Layout.topMargin: root.popup.s(2)
                     size: root.popup.s(24)
                     iconFontSize: root.popup.s(12)
                     opacity: fact.row[2] ? 1 : 0

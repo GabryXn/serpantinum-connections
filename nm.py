@@ -282,7 +282,14 @@ class Manager:
             self.dirty = True
         elif member == "PropertiesChanged" and iface == PROPS:
             if path in self.objects:
-                self.objects[path].setdefault(args[0], {}).update(plain(args[1]))
+                found = self.objects[path].setdefault(args[0], {})
+                changed = plain(args[1])
+                if args[0] == NM and changed.get("WirelessEnabled"):
+                    self.look(item for item, values in self.objects.items() if DEVICE + ".Wireless" in values)
+                if args[0] == DEVICE and DEVICE + ".Wireless" in self.objects[path] and found.get("State", 0) < 30 <= changed.get("State", 0):
+                    self.look([path])
+                    self.bus.call(NM, path, DEVICE + ".Wireless", "RequestScan", "a{sv}", ({},))
+                found.update(changed)
                 self.dirty = True
         elif member == "Updated" and iface == PROFILE:
             self.load_profile(path)
@@ -631,13 +638,19 @@ class Manager:
         if self.wants_scan or request.get("now"):
             self.scan(request.get("hidden"))
 
-    def scan(self, name=None):
+    def scan(self, name=None, quiet=False):
         options = {"ssids": Variant("aay", [name.encode()])} if name else {}
         for path, found in self.objects.items():
             if DEVICE + ".Wireless" in found and found.get(DEVICE, {}).get("State", 0) >= 30:
-                self.scanning[path] = (found[DEVICE + ".Wireless"].get("LastScan"), time.monotonic())
+                wifi = found[DEVICE + ".Wireless"]
+                self.scanning[path] = (None if quiet and wifi.get("AccessPoints") else wifi.get("LastScan"), time.monotonic())
                 self.bus.call(NM, path, DEVICE + ".Wireless", "RequestScan", "a{sv}", (options,), failed=lambda error, path=path: self.scanned(path))
         self.dirty = True
+
+    def look(self, paths):
+        if self.wants_scan:
+            for path in paths:
+                self.scanning[path] = (self.get(path, DEVICE + ".Wireless", "LastScan"), time.monotonic())
 
     def scanned(self, path):
         self.scanning[path] = (None, self.scanning[path][1])
@@ -780,7 +793,7 @@ class Manager:
             return
         due = [path for path, found in self.objects.items() if DEVICE + ".Wireless" in found and time.monotonic() - self.scanning.get(path, (None, 0))[1] >= SCAN]
         if due:
-            self.scan()
+            self.scan(quiet=True)
 
 
 def listen(manager):
