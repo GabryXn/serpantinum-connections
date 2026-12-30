@@ -245,6 +245,7 @@ def openvpn(name, text, folder):
             store(data[kind], content)
     if "ta" not in data:
         data.pop("ta-dir", None)
+    asks = asks or "auth-user-pass" in blocks
     if "static-key" in data:
         kind = "static-key"
     elif "cert" in data:
@@ -263,6 +264,11 @@ def openvpn(name, text, folder):
         data.pop("local-ip", None)
         data.pop("remote-ip", None)
     changes = {"connection.id": name, "connection.type": "vpn", "connection.autoconnect": False, "vpn.service-type": OPENVPN, "vpn.data": data}
+    login = [line for line in blocks.get("auth-user-pass", []) if line.strip()]
+    if login:
+        data["username"] = login[0].strip()
+    if len(login) > 1:
+        changes["vpn.secrets"] = {"password": login[1]}
     routes = [entry for entry in routes if entry]
     if routes:
         changes["ipv4.route-data"] = routes

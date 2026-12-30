@@ -27,7 +27,7 @@ DBUS = "org.freedesktop.DBus"
 
 KINDS = {1: "ethernet", 2: "wifi", 5: "bluetooth", 6: "olpc-mesh", 8: "modem", 9: "infiniband", 10: "bond", 11: "vlan", 12: "adsl", 13: "bridge", 14: "generic", 15: "team", 16: "tun", 17: "ip-tunnel", 18: "macvlan", 19: "vxlan", 20: "veth", 21: "macsec", 22: "dummy", 23: "ppp", 24: "ovs-interface", 25: "ovs-port", 26: "ovs-bridge", 27: "wpan", 28: "6lowpan", 29: "wireguard", 30: "wifi-p2p", 31: "vrf", 32: "loopback", 33: "hsr", 34: "ipvlan", 35: "geneve"}
 REASONS = {4: "config", 5: "address", 6: "address", 7: "password", 8: "refused", 9: "refused", 10: "refused", 11: "timeout", 15: "dhcp", 16: "dhcp", 17: "dhcp", 18: "shared", 19: "shared", 35: "firmware", 36: "unplugged", 38: "gone", 39: "cancelled", 40: "cable", 42: "cancelled", 45: "sim", 53: "absent", 54: "secondary", 60: "changed"}
-VPN_REASONS = {3: "cancelled", 5: "address", 6: "timeout", 7: "vpn_start", 8: "vpn_start", 9: "password", 10: "password"}
+VPN_REASONS = {2: "cancelled", 3: "cancelled", 5: "address", 6: "timeout", 7: "vpn_start", 8: "vpn_start", 9: "password", 10: "password"}
 SECRETS = {
     "802-11-wireless-security": ["psk", "wep-key0", "wep-key1", "wep-key2", "wep-key3", "leap-password"],
     "802-1x": ["password", "password-raw", "private-key-password", "phase2-private-key-password", "ca-cert-password", "client-cert-password", "phase2-ca-cert-password", "phase2-client-cert-password", "pin"],
@@ -50,6 +50,7 @@ ENTRIES = {
     "family": "i", "action": "y", "suppress-prefixlength": "i", "fwmark": "u", "fwmask": "u",
 }
 SCAN = 15
+ODD_NAMES = {}
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "properties.json")) as source:
     SCHEMA = json.load(source)
@@ -72,6 +73,10 @@ def secret(section, key):
     return key in SECRETS.get(section, ())
 
 
+def has_secrets(settings):
+    return any(plain(settings.get(section, {}).get(key)) for section, keys in SECRETS.items() for key in keys)
+
+
 def is_file(section, key):
     return section == "802-1x" and re.search(r"(-cert|private-key)$", key) is not None
 
@@ -81,7 +86,9 @@ def show_bytes(section, key, value):
         try:
             return value.decode()
         except UnicodeDecodeError:
-            return value.decode("latin-1")
+            text = value.decode("latin-1")
+            ODD_NAMES[text] = value
+            return text
     if key in MAC:
         return ":".join(f"{byte:02X}" for byte in value)
     if is_file(section, key):
@@ -92,7 +99,7 @@ def show_bytes(section, key, value):
 
 def read_bytes(section, key, value):
     if key in TEXT:
-        return value.encode()
+        return ODD_NAMES.get(value) or value.encode()
     if key in MAC:
         raw = bytes.fromhex(value.replace(":", "").replace("-", ""))
         if len(raw) not in (6, 20):
@@ -298,7 +305,7 @@ class Manager:
         elif member == "StateChanged" and iface == DEVICE:
             if args[0] == 120:
                 for job in self.jobs:
-                    if job["device"] == path:
+                    if path in (job["device"], self.device_of(job["active"])):
                         job["reason"] = REASONS.get(args[2], "failed")
         elif member == "VpnStateChanged":
             for job in self.jobs:
@@ -329,7 +336,8 @@ class Manager:
         self.answer(job["id"], error, uuid=job["uuid"])
 
     def clean(self):
-        for job in self.jobs:
+        jobs, self.jobs = self.jobs, []
+        for job in jobs:
             if job["fresh"] and job["profile"] in self.profiles:
                 self.bus.ask(NM, job["profile"], PROFILE, "Delete")
 
@@ -355,6 +363,9 @@ class Manager:
 
     def asked(self, message, settings, path, section, hints, flags):
         job = next((job for job in self.jobs if job["profile"] == path), None)
+        stored = settings.get("vpn", {}).get("secrets")
+        if section == "vpn" and stored and not flags & 3:
+            return self.bus.reply(message, "a{sa{sv}}", ({section: {"secrets": stored}},))
         if not flags & 1 or (job and job["cancelled"]):
             return self.bus.refuse(message, AGENT + ".NoSecrets")
         fields = self.fields(settings, section, hints)
@@ -560,13 +571,16 @@ class Manager:
         path = self.find(uuid)
 
         def merged(settings):
+            had = has_secrets(settings)
             try:
                 self.overlay(settings, changes)
             except Refused as error:
                 name, _, text = str(error).partition(" ")
                 return self.answer(request["id"], name, text=text)
             flags = 2 if request.get("temporary") else 1
-            self.bus.call(NM, path, PROFILE, "Update2", "a{sa{sv}}ua{sv}", (settings, flags, {}), lambda result: self.saved(request, uuid), self.error(request["id"]))
+            done = lambda *result: self.saved(request, uuid)
+            clear = lambda result: self.bus.call(NM, path, PROFILE, "ClearSecrets", done=done, failed=self.error(request["id"]))
+            self.bus.call(NM, path, PROFILE, "Update2", "a{sa{sv}}ua{sv}", (settings, flags, {}), clear if had and not has_secrets(settings) else done, self.error(request["id"]))
         self.with_secrets(path, self.profiles[path], merged, self.error(request["id"]))
 
     def saved(self, request, uuid):
@@ -789,17 +803,20 @@ class Manager:
             profiles=sorted((self.profile(path) for path in self.profiles if path in self.objects), key=lambda profile: profile["name"].lower()))
 
     def rescan(self):
-        if not self.wants_scan or not self.running:
-            return
-        due = [path for path, found in self.objects.items() if DEVICE + ".Wireless" in found and time.monotonic() - self.scanning.get(path, (None, 0))[1] >= SCAN]
-        if due:
+        if self.wait() == 0:
             self.scan(quiet=True)
+
+    def wait(self):
+        if not self.wants_scan or not self.running:
+            return None
+        last = [self.scanning.get(path, (None, 0))[1] for path, found in self.objects.items() if DEVICE + ".Wireless" in found and found.get(DEVICE, {}).get("State", 0) >= 30]
+        return max(0, SCAN - time.monotonic() + min(last)) if last else None
 
 
 def listen(manager):
     pending = b""
     while True:
-        ready = select.select([manager.bus.socket, 0], [], [], 0 if manager.dirty else (SCAN if manager.wants_scan else None))[0]
+        ready = select.select([manager.bus.socket, 0], [], [], 0 if manager.dirty else manager.wait())[0]
         if manager.bus.socket in ready:
             manager.bus.read()
         if 0 in ready:
@@ -810,11 +827,9 @@ def listen(manager):
             *lines, pending = pending.split(b"\n")
             for line in lines:
                 manager.run(json.loads(line))
-        if not ready:
-            if manager.dirty:
-                manager.emit()
-            else:
-                manager.rescan()
+        manager.rescan()
+        if not ready and manager.dirty:
+            manager.emit()
 
 
 def main():
