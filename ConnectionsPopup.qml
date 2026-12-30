@@ -221,6 +221,7 @@ HostedPanel {
     }
 
     Component.onDestruction: {
+        rows.model = 0;
         life.on = false;
         main.shown = false;
         main.scanning = false;
@@ -291,6 +292,8 @@ HostedPanel {
                     spacing: root.s(4)
 
                     Repeater {
+                        id: rows
+
                         model: root.tabs
 
                         SideTab {
