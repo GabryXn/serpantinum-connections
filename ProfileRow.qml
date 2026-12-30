@@ -19,7 +19,7 @@ ListRow {
     order: index
     key: modelData.uuid
     text: {
-        const about = modelData.type === "vpn" ? modelData.service : (kinds || modelData.type === "wireguard" ? Fields.typeName(modelData.type, plugin.t) : "");
+        const about = modelData.type === "vpn" ? Fields.SERVICES[modelData.service] || modelData.service : (kinds || modelData.type === "wireguard" ? Fields.typeName(modelData.type, plugin.t) : "");
         const state = linking ? plugin.t("connecting", "Connecting…") : (modelData.state === 2 ? plugin.t("connected", "Connected") : "");
         const address = modelData.state === 2 && modelData.ip4 ? (modelData.ip4.addresses[0] || "").split("/")[0] : "";
         return [state, address, about, modelData.interface].filter((part, at, all) => part !== "" && all.indexOf(part) === at).join(" · ");

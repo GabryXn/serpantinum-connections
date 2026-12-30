@@ -25,6 +25,8 @@ function typeName(type, t) {
     return names[known] || known;
 }
 
+const SERVICES = { "openvpn": "OpenVPN", "openconnect": "OpenConnect", "vpnc": "Cisco VPNC", "l2tp": "L2TP", "pptp": "PPTP", "strongswan": "strongSwan", "libreswan": "Libreswan", "sstp": "SSTP", "fortisslvpn": "Fortinet", "iodine": "iodine" };
+
 function security(draft) {
     const manage = draft[LOCK + ".key-mgmt"];
     if (!manage) return "open";
@@ -193,8 +195,8 @@ function ip(draft, t, section) {
 
 function vpn(draft, t) {
     const service = String(draft["vpn.service-type"] || "").replace(/^.*\./, "");
-    const services = ["openvpn", "openconnect", "vpnc", "l2tp", "pptp", "strongswan", "libreswan", "sstp", "fortisslvpn", "iodine"];
-    const fields = [{ key: "vpn.service-type", type: "select", label: t("field_service", "VPN type"), options: ["OpenVPN", "OpenConnect", "Cisco VPNC", "L2TP", "PPTP", "strongSwan", "Libreswan", "SSTP", "Fortinet", "iodine"], values: services.map(name => "org.freedesktop.NetworkManager." + name), fallback: "" }];
+    const services = Object.keys(SERVICES);
+    const fields = [{ key: "vpn.service-type", type: "select", label: t("field_service", "VPN type"), options: Object.values(SERVICES), values: services.map(name => "org.freedesktop.NetworkManager." + name), fallback: "" }];
     const data = draft["vpn.data"] || {};
     const secret = name => ({ key: "vpn.secrets/" + name, type: "secret", label: t("password", "Password") });
     if (service === "openvpn") {

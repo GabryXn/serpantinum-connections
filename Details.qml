@@ -107,7 +107,7 @@ Page {
         popup: root.popup
         rows: [
             [root.plugin.t("status", "Status"), root.linking ? root.plugin.t("connecting", "Connecting…") : (root.found.state === 2 ? root.plugin.t("connected", "Connected") : root.plugin.t("disconnected", "Disconnected"))],
-            [root.plugin.t("type", "Type"), root.network ? "" : (root.found.service || Fields.typeName(root.found.type || "", root.plugin.t))],
+            [root.plugin.t("type", "Type"), root.network ? "" : (Fields.SERVICES[root.found.service] || root.found.service || Fields.typeName(root.found.type || "", root.plugin.t))],
             [root.plugin.t("signal", "Signal"), root.network ? root.network.strength + "%" : ""],
             [root.plugin.t("security", "Security"), root.network ? Fields.label(root.network.security, root.plugin.t) : ""],
             [root.plugin.t("speed", "Speed"), root.network && root.network.active && root.device.wifi.rate > 0 ? root.device.wifi.rate + " Mbit/s" : ""],
