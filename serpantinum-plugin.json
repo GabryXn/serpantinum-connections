@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "serpantinum.connections",
+  "name": "@name",
+  "version": "1.0.0",
+  "description": "@description",
+  "authors": ["ilyamiro"],
+  "license": "AGPL-3.0-or-later",
+  "homepage": "https://github.com/ilyamiro/serpantinum-connections",
+  "tags": ["network", "wifi", "vpn", "bluetooth", "hotspot"],
+  "serpantinum": ">=2.8.3",
+  "api": 1,
+  "icon": "󰛳",
+  "i18n": "i18n",
+  "permissions": ["network", "exec"],
+  "programs": ["python3"],
+  "main": "Main.qml"
+}
