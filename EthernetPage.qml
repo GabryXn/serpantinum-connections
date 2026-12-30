@@ -43,9 +43,10 @@ Page {
             text: !modelData.carrier ? plugin.t("unplugged", "No cable") : (linking ? plugin.t("connecting", "Connecting…") : (modelData.state === 100 ? [plugin.t("connected", "Connected"), modelData.ip4 ? (modelData.ip4.addresses[0] || "").split("/")[0] : "", root.speed(modelData.speed)].filter(part => part !== "").join(" · ") : plugin.t("disconnected", "Disconnected")))
             onClicked: root.popup.open({ "kind": "device", "path": modelData.path })
 
-            PluginSwitch {
+            LiveSwitch {
                 visible: card.modelData.carrier
-                checked: card.on
+                main: root.main
+                on: card.on
                 onToggled: checked => root.ask("device", { "device": card.modelData.path, "action": checked ? "connect" : "disconnect" }, root.popup.report)
             }
         }

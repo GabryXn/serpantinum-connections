@@ -7,7 +7,7 @@ import "Fields.js" as Fields
 Page {
     id: root
 
-    readonly property var net: main.net
+    readonly property var net: main.ready ? main.net : ({ "permissions": {}, "networking": false, "wwan": false, "checks": false, "checking": false })
     readonly property var states: ({ 1: plugin.t("net_none", "No connection"), 2: plugin.t("net_portal", "Sign-in needed"), 3: plugin.t("net_limited", "No internet"), 4: plugin.t("net_full", "Internet works") })
 
     title: plugin.t("system", "System")
@@ -23,9 +23,10 @@ Page {
         title: root.plugin.t("networking", "Networking")
         text: root.plugin.t("networking_text", "Turns every connection on or off")
 
-        PluginSwitch {
+        LiveSwitch {
             enabled: root.may("enable-disable-network")
-            checked: root.net.networking
+            main: root.main
+            on: root.net.networking
             onToggled: checked => root.ask("networking", { "on": checked }, root.popup.report)
         }
     }
@@ -37,9 +38,10 @@ Page {
         icon: "󰢾"
         title: root.plugin.t("mobile", "Mobile broadband")
 
-        PluginSwitch {
+        LiveSwitch {
             enabled: root.may("enable-disable-wwan")
-            checked: root.net.wwan
+            main: root.main
+            on: root.net.wwan
             onToggled: checked => root.ask("radio", { "name": "wwan", "on": checked }, root.popup.report)
         }
     }
@@ -59,10 +61,11 @@ Page {
             }
         }
 
-        PluginSwitch {
+        LiveSwitch {
             visible: root.net.checks
             enabled: root.may("enable-disable-connectivity-check")
-            checked: root.net.checking
+            main: root.main
+            on: root.net.checking
             onToggled: checked => root.ask("checking", { "on": checked }, root.popup.report)
         }
     }

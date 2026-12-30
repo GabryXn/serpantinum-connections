@@ -89,8 +89,9 @@ Page {
             scanning: root.device !== null && root.device.wifi.scanning
             onClicked: root.main.send({ "do": "scan", "now": true })
         },
-        PluginSwitch {
-            checked: root.radio
+        LiveSwitch {
+            main: root.main
+            on: root.radio
             onToggled: checked => root.ask("radio", { "name": "wifi", "on": checked }, root.popup.report)
         }
     ]
@@ -123,7 +124,7 @@ Page {
             visible: row.linking || row.modelData.active
             text: row.linking ? row.plugin.t("cancel", "Cancel") : row.plugin.t("disconnect", "Disconnect")
             onClicked: {
-                const uuid = row.modelData.saved.find(id => root.main.busy[id] || (root.main.profile(id) || {}).state > 0);
+                const uuid = row.modelData.active ? root.device.uuid : row.modelData.saved.find(id => root.main.busy[id] || (root.main.profile(id) || {}).state > 0);
                 if (uuid) root.popup.disconnect(uuid);
             }
         }

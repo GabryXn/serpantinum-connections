@@ -9,7 +9,7 @@ Page {
 
     required property var target
     readonly property var profile: main.profile(target.uuid)
-    readonly property var device: main.device(target.device)
+    readonly property var device: main.device(target.device || found.device)
     readonly property var network: device && device.wifi ? device.wifi.networks.find(entry => entry.id === target.network) || device.wifi.networks.find(entry => target.uuid !== "" && entry.saved.indexOf(target.uuid) >= 0) || null : null
     readonly property var found: profile || ({ "state": 0 })
     readonly property bool wifi: found.type === Fields.WIFI || network !== null
@@ -73,7 +73,7 @@ Page {
             icon: "󰈇"
             text: root.plugin.t("export", "Export")
             accentColor: root.plugin.theme.surface0
-            onClicked: root.popup.pick({ "title": root.plugin.t("export_title", "Export this VPN"), "button": root.plugin.t("export", "Export"), "save": root.profile.name + (root.found.type === "wireguard" ? ".conf" : ".ovpn") }, path => root.ask("export", { "uuid": root.target.uuid, "path": path }, reply => {
+            onClicked: root.popup.pick({ "title": root.plugin.t("export_title", "Export this VPN"), "button": root.plugin.t("export", "Export"), "save": root.profile.name.replace(/\//g, "-") + (root.found.type === "wireguard" ? ".conf" : ".ovpn") }, path => root.ask("export", { "uuid": root.target.uuid, "path": path }, reply => {
                 if (!root.popup.report(reply)) return;
                 root.popup.noteBad = false;
                 root.popup.note = root.plugin.t("exported", "Saved to {path}. The file holds your keys.").replace("{path}", path);
@@ -100,7 +100,7 @@ Page {
 
     ShareCard {
         popup: root.popup
-        shared: root.shared
+        shared: root.profile ? root.shared : null
     }
 
     Facts {

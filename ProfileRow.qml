@@ -26,8 +26,9 @@ ListRow {
     }
     onClicked: popup.open({ "kind": "profile", "uuid": modelData.uuid, "device": modelData.device, "network": "" })
 
-    PluginSwitch {
-        checked: root.on
+    LiveSwitch {
+        main: root.main
+        on: root.on
         onToggled: checked => {
             if (checked) root.popup.connect(root.modelData.uuid);
             else root.popup.disconnect(root.modelData.uuid);

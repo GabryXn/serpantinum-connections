@@ -55,8 +55,9 @@ Page {
         pressable: false
         title: root.plugin.t("managed", "Managed by NetworkManager")
 
-        PluginSwitch {
-            checked: root.found.managed === true
+        LiveSwitch {
+            main: root.main
+            on: root.found.managed === true
             onToggled: checked => root.act("managed", checked)
         }
     }
@@ -67,8 +68,9 @@ Page {
         visible: root.found.managed === true
         title: root.plugin.t("field_auto", "Connect automatically")
 
-        PluginSwitch {
-            checked: root.found.auto === true
+        LiveSwitch {
+            main: root.main
+            on: root.found.auto === true
             onToggled: checked => root.act("auto", checked)
         }
     }

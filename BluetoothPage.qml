@@ -41,9 +41,10 @@ Page {
             scanning: root.on && root.adapter.discovering
             onClicked: root.scan(!root.adapter.discovering)
         },
-        PluginSwitch {
+        LiveSwitch {
             visible: root.adapter !== null
-            checked: root.on
+            main: root.main
+            on: root.on
             onToggled: checked => root.adapter.enabled = checked
         }
     ]
@@ -53,7 +54,7 @@ Page {
 
         required property var modelData
         required property int index
-        readonly property bool busy: modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting
+        busy: modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting
         readonly property bool paired: modelData.paired
 
         popup: root.popup

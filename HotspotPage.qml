@@ -10,6 +10,8 @@ Page {
     readonly property string uuid: profile ? profile.uuid : ""
     readonly property bool on: profile !== null && profile.state === 2
     readonly property bool working: main.busy["hotspot"] === true || profile !== null && profile.state === 1
+    readonly property bool ready: main.ready
+    readonly property string names: main.adapters.map(device => device.name).join("\n")
     property var shared: null
 
     title: plugin.t("hotspot", "Hotspot")
@@ -52,26 +54,32 @@ Page {
     }
 
     function start() {
+        if (Object.keys(form.errors).length > 0) return popup.refuse(plugin.t("check_fields", "Check the red fields"));
         const password = form.draft[Fields.LOCK + ".psk"] || "";
-        popup.noteBad = true;
-        if (!form.draft[Fields.WIFI + ".ssid"]) return popup.note = plugin.t("need_ssid", "Enter the network name");
-        if (Fields.security(form.draft) !== "open" && password.length < 8) return popup.note = plugin.t("short_password", "The password needs at least 8 characters");
+        if (!form.draft[Fields.WIFI + ".ssid"]) return popup.refuse(plugin.t("need_ssid", "Enter the network name"));
+        if (Fields.security(form.draft) !== "open" && password.length < 8) return popup.refuse(plugin.t("short_password", "The password needs at least 8 characters"));
         popup.note = "";
         main.mark("hotspot", true);
         const request = { "changes": form.changes(), "activate": true };
         if (uuid !== "") request.uuid = uuid;
         main.call("save", request, popup.done("hotspot"));
+        return true;
     }
 
+    onReadyChanged: if (ready) Qt.callLater(read)
+    onNamesChanged: shape()
     onUuidChanged: read()
     onOnChanged: read()
     Component.onCompleted: read()
 
-    actions: PluginSwitch {
+    actions: LiveSwitch {
+        id: power
+
         visible: root.main.adapters.length > 0
-        checked: root.on || root.working
+        main: root.main
+        on: root.on || root.working
         onToggled: checked => {
-            if (checked) root.start();
+            if (checked) power.checked = root.start();
             else if (root.uuid !== "") root.popup.disconnect(root.uuid);
         }
     }

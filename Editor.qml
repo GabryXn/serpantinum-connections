@@ -29,9 +29,9 @@ Page {
 
     function save(activate) {
         if (working) return;
-        if (Object.keys(form.errors).length > 0) return refuse(plugin.t("check_fields", "Check the red fields"));
+        if (Object.keys(form.errors).length > 0) return popup.refuse(plugin.t("check_fields", "Check the red fields"));
         if (form.draft["connection.type"] === Fields.WIFI) {
-            if (!form.draft[Fields.WIFI + ".ssid"]) return refuse(plugin.t("need_ssid", "Enter the network name"));
+            if (!form.draft[Fields.WIFI + ".ssid"]) return popup.refuse(plugin.t("need_ssid", "Enter the network name"));
             if (!form.draft["connection.id"]) form.draft["connection.id"] = form.draft[Fields.WIFI + ".ssid"];
         }
         popup.note = "";
@@ -46,18 +46,13 @@ Page {
             if (!here.on) return;
             working = false;
             if (!reply.error) return popup.leave(target);
-            if (reply.error === "value") form.mark(reply.text, true);
+            if (reply.error === "value" && form.shows(reply.text)) form.mark(reply.text, true);
             if (reply.uuid && !request.fresh) {
                 uuid = reply.uuid;
                 form.before = Object.assign({}, form.draft);
                 form.gone = [];
             }
         });
-    }
-
-    function refuse(text) {
-        popup.noteBad = true;
-        popup.note = text;
     }
 
     Component.onCompleted: {

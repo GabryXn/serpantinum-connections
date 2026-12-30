@@ -86,7 +86,9 @@ HostedPanel {
     }
 
     function leave(target) {
-        if (view && view.id === target.id) back();
+        if (!view || view.id !== target.id) return;
+        if (past.length > 0 && past[past.length - 1].kind === "new") past = past.slice(0, -1);
+        back();
     }
 
     function ask(what, options, done) {
@@ -99,6 +101,12 @@ HostedPanel {
         noteBad = true;
         note = text;
         return text === "";
+    }
+
+    function refuse(text) {
+        noteBad = true;
+        note = text;
+        return false;
     }
 
     function connect(uuid, options) {

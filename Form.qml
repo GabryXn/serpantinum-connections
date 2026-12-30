@@ -23,6 +23,14 @@ ColumnLayout {
 
     spacing: popup.s(8)
 
+    onGroupsChanged: {
+        for (const key in errors) if (!shows(key)) mark(key, false);
+    }
+
+    function shows(key) {
+        return groups.some(group => group.fields.some(field => field.key === key));
+    }
+
     function load(old, start) {
         before = old;
         draft = Object.assign({}, start);
@@ -89,6 +97,9 @@ ColumnLayout {
             draft[key] = value;
             draft["vpn.data"] = /openvpn$/.test(value) ? { "connection-type": "password" } : {};
             draft["vpn.secrets"] = null;
+        } else if (key === Fields.WIFI + ".band") {
+            draft[key] = value;
+            draft[Fields.WIFI + ".channel"] = null;
         } else Fields.write(draft, key, value);
 
         const ip = key.match(/^(ipv[46])\.method$/);
