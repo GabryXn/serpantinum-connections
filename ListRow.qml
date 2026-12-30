@@ -85,7 +85,7 @@ Rectangle {
             id: row
 
             Layout.fillWidth: true
-            Layout.preferredHeight: root.popup.s(50)
+            Layout.preferredHeight: Math.max(root.popup.s(50), labels.implicitHeight + root.popup.s(10))
             Layout.leftMargin: root.popup.s(14)
             Layout.rightMargin: root.popup.s(10)
             layoutDirection: root.plugin.shell.layoutDirection
@@ -127,6 +127,8 @@ Rectangle {
             }
 
             ColumnLayout {
+                id: labels
+
                 Layout.fillWidth: true
                 spacing: root.popup.s(1)
 

@@ -115,7 +115,7 @@ Page {
             const bands = Array.from(new Set(modelData.points.map(point => Fields.band(point.frequency)))).sort().join(" + ");
             if (linking) return plugin.t("connecting", "Connecting…");
             if (modelData.active) return [plugin.t("connected", "Connected"), root.device.ip4 ? (root.device.ip4.addresses[0] || "").split("/")[0] : ""].filter(part => part !== "").join(" · ");
-            return kind + " · " + bands;
+            return kind + " · \u200e" + bands;
         }
         onClicked: root.press(modelData)
 
