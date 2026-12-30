@@ -94,6 +94,7 @@ Item {
         id: mouse
 
         anchors.fill: parent
+        scale: 1 / root.press
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: event => ripple.start(event.x, event.y)

@@ -69,6 +69,12 @@ Rectangle {
         width: parent.width
         height: row.height
         enabled: root.pressable
+        transform: Scale {
+            origin.x: root.width / 2
+            origin.y: root.height / 2
+            xScale: 1 / root.press
+            yScale: 1 / root.press
+        }
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: event => ripple.start(event.x, event.y)
