@@ -18,7 +18,7 @@ Replaces the network popup of [Serpantinum](https://github.com/ilyamiro/serpanti
 serpantinum plugin install serpantinum.connections
 ```
 
-Then open the network popup from the bar as usual.
+Then open the network popup from the bar as usual. <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> switch between the pages.
 
 It needs Serpantinum 2.8.3 or newer, NetworkManager and `python3`. It talks to NetworkManager directly and does not use `nmcli`. A hotspot also needs `dnsmasq`, and each kind of VPN except WireGuard needs its NetworkManager plugin, such as `networkmanager-openvpn`.
 

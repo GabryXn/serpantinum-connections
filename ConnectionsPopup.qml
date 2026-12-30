@@ -32,6 +32,9 @@ HostedPanel {
 
     readonly property var life: ({ "on": true })
     readonly property var tabs: pages.concat(extras.map(tab => ({ "id": tab.key, "icon": tab.icon, "name": tab.name })))
+    readonly property Item focused: Window.activeFocusItem
+    readonly property bool typing: focused !== null && focused.cursorPosition !== undefined && page !== "saved" && page !== "system"
+    readonly property bool editing: typing || prompt !== null || view !== null && view.kind === "edit"
     readonly property bool ready: main.ready || extra || page === "bluetooth"
 
     property real introMain: 0
@@ -58,6 +61,10 @@ HostedPanel {
 
     function place(id) {
         return tabs.findIndex(tab => tab.id === id);
+    }
+
+    function step(way) {
+        if (!editing) show(tabs[(place(page) + way + tabs.length) % tabs.length].id);
     }
 
     function turn(way) {
@@ -167,6 +174,18 @@ HostedPanel {
         exitCallback = done;
         introAnim.stop();
         exitAnim.restart();
+    }
+
+    Shortcut {
+        sequence: "Tab"
+        enabled: root.visible && !picker.active
+        onActivated: root.step(1)
+    }
+
+    Shortcut {
+        sequences: ["Backtab", "Shift+Tab"]
+        enabled: root.visible && !picker.active
+        onActivated: root.step(-1)
     }
 
     onVisibleChanged: {
